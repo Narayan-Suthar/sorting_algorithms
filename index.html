@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Commerce Product Sorting – Top-Down Merge Sort vs Lomuto Quick Sort</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="badge">MCA DSA Case Study</span>
+        <h1>E-Commerce Product Sorting: Top-Down Merge Sort vs. Lomuto Quick Sort</h1>
+      </div>
+      <div class="live-clock-card" aria-label="Live Session & Execution Clock">
+        <div class="clock-item">
+          <span class="clock-label">Live System Clock</span>
+          <span id="live-system-clock" class="clock-value mono">00:00:00.000</span>
+        </div>
+        <div class="clock-divider"></div>
+        <div class="clock-item">
+          <span class="clock-label">Last Program Execution</span>
+          <span id="master-exec-clock" class="clock-value accent mono">0.000 ms</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="subnav">
+    <div class="container subnav-links">
+      <a href="#benchmark">1. High-Precision Benchmark</a>
+      <a href="#stability">2. Stability Verification Lab</a>
+      <a href="#visualizer">3. Step-by-Step Visualizer</a>
+      <a href="#theory">4. Architecture &amp; Pseudocode</a>
+      <a href="#comparison">5. Complexity &amp; Recommendation</a>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- SECTION 1: EMPIRICAL BENCHMARK & EXECUTION CLOCK -->
+    <section id="benchmark" class="card">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Empirical Profiling</span>
+          <h2>High-Precision Program Execution Clock &amp; SKU Benchmark</h2>
+          <p class="subtitle">
+            Simulates multi-attribute e-commerce product catalogs sorted by <strong>Price (₹)</strong>, <strong>Customer Rating</strong>, or <strong>Popularity</strong> with microsecond-level <code>performance.now()</code> instrumentation.
+          </p>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="dataset-size">Catalog Size (N SKUs)</label>
+          <select id="dataset-size">
+            <option value="1000">1,000 Products</option>
+            <option value="10000" selected>10,000 Products</option>
+            <option value="50000">50,000 Products</option>
+            <option value="100000">100,000 Products</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="sort-attribute">Sort Attribute</label>
+          <select id="sort-attribute">
+            <option value="price" selected>Price (Low → High)</option>
+            <option value="rating">Customer Rating (High → Low)</option>
+            <option value="popularity">Popularity Score (High → Low)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="data-distribution">Catalog Distribution</label>
+          <select id="data-distribution">
+            <option value="random" selected>Random Catalog Order</option>
+            <option value="nearly-sorted">Nearly Sorted (Pre-Ranked Feed)</option>
+            <option value="reversed">Reverse Sorted (Worst Case for Lomuto)</option>
+            <option value="duplicates">High Duplicate Prices (Flash Sale ₹999)</option>
+          </select>
+        </div>
+
+        <div class="control-actions">
+          <button id="run-benchmark-btn" class="btn btn-primary">Run Both &amp; Measure Exact Time</button>
+        </div>
+      </div>
+
+      <!-- MASTER EXECUTION TELEMETRY BAR -->
+      <div class="telemetry-banner">
+        <div class="telemetry-box">
+          <span class="t-label">Total Program Execution Time</span>
+          <strong id="total-program-time" class="t-val mono">0.000 ms</strong>
+          <span class="t-sub" id="total-program-sub">Dataset Gen + Merge Sort + Quick Sort</span>
+        </div>
+        <div class="telemetry-box">
+          <span class="t-label">Dataset Generation Time</span>
+          <strong id="gen-time" class="t-val mono">0.000 ms</strong>
+          <span class="t-sub" id="dataset-status">Ready to execute</span>
+        </div>
+        <div class="telemetry-box highlight-merge">
+          <span class="t-label">Top-Down Merge Sort Time</span>
+          <strong id="merge-time" class="t-val mono">0.000 ms</strong>
+          <span class="t-sub" id="merge-throughput">0 items/ms</span>
+        </div>
+        <div class="telemetry-box highlight-quick">
+          <span class="t-label">Lomuto Quick Sort Time</span>
+          <strong id="quick-time" class="t-val mono">0.000 ms</strong>
+          <span class="t-sub" id="quick-throughput">0 items/ms</span>
+        </div>
+      </div>
+
+      <!-- DETAILED METRICS GRID -->
+      <div class="metrics-split">
+        <div class="algo-stat-card merge-border">
+          <div class="algo-stat-head">
+            <h3>Top-Down Recursive Merge Sort</h3>
+            <span class="pill pill-green">Stable • O(n log n) Guaranteed</span>
+          </div>
+          <div class="stat-rows">
+            <div class="stat-row"><span>Execution Time</span><strong id="m-exec" class="mono">0.000 ms</strong></div>
+            <div class="stat-row"><span>Key Comparisons</span><strong id="m-comps" class="mono">0</strong></div>
+            <div class="stat-row"><span>Auxiliary Array Writes</span><strong id="m-writes" class="mono">0</strong></div>
+            <div class="stat-row"><span>Max Recursion Depth</span><strong id="m-depth" class="mono">0</strong></div>
+            <div class="stat-row"><span>Auxiliary Space</span><strong id="m-space" class="mono">O(n)</strong></div>
+          </div>
+        </div>
+
+        <div class="algo-stat-card quick-border">
+          <div class="algo-stat-head">
+            <h3>Lomuto Partition Quick Sort</h3>
+            <span class="pill pill-amber">Unstable • O(n²) Worst Case</span>
+          </div>
+          <div class="stat-rows">
+            <div class="stat-row"><span>Execution Time</span><strong id="q-exec" class="mono">0.000 ms</strong></div>
+            <div class="stat-row"><span>Key Comparisons</span><strong id="q-comps" class="mono">0</strong></div>
+            <div class="stat-row"><span>In-Place Swaps</span><strong id="q-swaps" class="mono">0</strong></div>
+            <div class="stat-row"><span>Max Recursion Depth</span><strong id="q-depth" class="mono">0</strong></div>
+            <div class="stat-row"><span>Auxiliary Space</span><strong id="q-space" class="mono">O(log n) avg / O(n) worst</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAMPLE OUTPUT TABLE -->
+      <div class="table-wrapper">
+        <div class="table-header-row">
+          <h3>Sorted Catalog Preview (Top 8 SKUs)</h3>
+          <span id="verification-badge" class="badge-verified">Awaiting Run</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>SKU ID</th>
+              <th>Product Name</th>
+              <th>Price (₹)</th>
+              <th>Rating</th>
+              <th>Popularity</th>
+            </tr>
+          </thead>
+          <tbody id="catalog-preview-body">
+            <tr>
+              <td colspan="6" class="empty-cell">Click <strong>Run Both &amp; Measure Exact Time</strong> to execute the sorting benchmark.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 2: STABILITY VERIFICATION LAB -->
+    <section id="stability" class="card">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">E-Commerce UX Impact</span>
+          <h2>Stability Verification Lab (Tied ₹999 Promotional SKUs)</h2>
+          <p class="subtitle">
+            When products share an identical price (e.g., <strong>₹999</strong>), a <strong>stable</strong> sort preserves their pre-computed relevance order, whereas Lomuto Quick Sort scrambles tied items.
+          </p>
+        </div>
+        <button id="run-stability-btn" class="btn btn-secondary">Test Stability on Tied SKUs</button>
+      </div>
+
+      <div class="stability-grid">
+        <div class="stab-col">
+          <h4>1. Input Feed (Pre-Ranked by Relevance)</h4>
+          <ul id="stab-input-list" class="sku-list"></ul>
+        </div>
+        <div class="stab-col">
+          <h4>2. Top-Down Merge Sort <span class="tag-ok">Preserves Order</span></h4>
+          <ul id="stab-merge-list" class="sku-list"></ul>
+        </div>
+        <div class="stab-col">
+          <h4>3. Lomuto Quick Sort <span class="tag-warn">Scrambles Ties</span></h4>
+          <ul id="stab-quick-list" class="sku-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: VISUAL STEP-BY-STEP ANIMATOR -->
+    <section id="visualizer" class="card">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Visual Trace</span>
+          <h2>Step-by-Step Side-by-Step Algorithm Animator</h2>
+          <p class="subtitle">
+            Watch how <strong>Top-Down Merge Sort</strong> recursively halves and merges subarrays while <strong>Lomuto Quick Sort</strong> selects the last element as pivot and partitions left-to-right.
+          </p>
+        </div>
+        <div class="viz-timer-pill">
+          <span>Trace Stopwatch:</span>
+          <strong id="viz-stopwatch" class="mono">00.00 s</strong>
+        </div>
+      </div>
+
+      <div class="viz-controls">
+        <button id="viz-reset-btn" class="btn btn-outline">New Array (16 Items)</button>
+        <button id="viz-play-btn" class="btn btn-primary">Play Animation</button>
+        <button id="viz-pause-btn" class="btn btn-outline" disabled>Pause</button>
+        <button id="viz-step-btn" class="btn btn-outline">Step Forward</button>
+        <div class="speed-control">
+          <label for="viz-speed">Speed</label>
+          <input type="range" id="viz-speed" min="30" max="500" value="180" />
+        </div>
+      </div>
+
+      <div class="viz-stage-grid">
+        <div class="viz-panel">
+          <div class="viz-panel-head">
+            <h3>Top-Down Merge Sort</h3>
+            <span id="viz-merge-step" class="mono">Step 0 / 0</span>
+          </div>
+          <div id="viz-merge-bars" class="bars-container"></div>
+          <p id="viz-merge-caption" class="viz-caption">Ready to trace recursive split &amp; merge.</p>
+        </div>
+
+        <div class="viz-panel">
+          <div class="viz-panel-head">
+            <h3>Lomuto Partition Quick Sort</h3>
+            <span id="viz-quick-step" class="mono">Step 0 / 0</span>
+          </div>
+          <div id="viz-quick-bars" class="bars-container"></div>
+          <p id="viz-quick-caption" class="viz-caption">Ready to trace Lomuto pivot partitioning.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ARCHITECTURE & PSEUDOCODE -->
+    <section id="theory" class="card">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Algorithmic Design</span>
+          <h2>Working Principles, Flowcharts &amp; Pseudocode</h2>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="subcard">
+          <h3>Top-Down Recursive Merge Sort</h3>
+          <p>
+            Divides the product array recursively at midpoint <code>mid = left + floor((right - left) / 2)</code> until single-element subarrays remain, then merges sorted halves stably using <code>left[i] &lt;= right[j]</code>.
+          </p>
+          <svg viewBox="0 0 420 175" class="diagram-svg" role="img" aria-label="Top-Down Merge Sort Tree">
+            <rect x="115" y="10" width="190" height="28" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+            <text x="210" y="28" text-anchor="middle" font-size="11" fill="#1e3a8a" font-family="monospace">[899, 499, 1299, 299]</text>
+            <line x1="165" y1="38" x2="105" y2="65" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="255" y1="38" x2="315" y2="65" stroke="#64748b" stroke-width="1.5"/>
+            <rect x="40" y="65" width="130" height="26" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+            <text x="105" y="82" text-anchor="middle" font-size="11" fill="#1e3a8a" font-family="monospace">[899, 499]</text>
+            <rect x="250" y="65" width="130" height="26" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+            <text x="315" y="82" text-anchor="middle" font-size="11" fill="#1e3a8a" font-family="monospace">[1299, 299]</text>
+            <line x1="105" y1="91" x2="105" y2="115" stroke="#16a34a" stroke-width="1.5"/>
+            <line x1="315" y1="91" x2="315" y2="115" stroke="#16a34a" stroke-width="1.5"/>
+            <rect x="40" y="115" width="130" height="24" rx="6" fill="#f0fdf4" stroke="#16a34a"/>
+            <text x="105" y="131" text-anchor="middle" font-size="11" fill="#14532d" font-family="monospace">Merge: [499, 899]</text>
+            <rect x="250" y="115" width="130" height="24" rx="6" fill="#f0fdf4" stroke="#16a34a"/>
+            <text x="315" y="131" text-anchor="middle" font-size="11" fill="#14532d" font-family="monospace">Merge: [299, 1299]</text>
+            <line x1="105" y1="139" x2="170" y2="152" stroke="#16a34a" stroke-width="1.5"/>
+            <line x1="315" y1="139" x2="250" y2="152" stroke="#16a34a" stroke-width="1.5"/>
+            <rect x="95" y="146" width="230" height="24" rx="6" fill="#dcfce7" stroke="#15803d"/>
+            <text x="210" y="162" text-anchor="middle" font-size="11" font-weight="bold" fill="#14532d" font-family="monospace">Sorted: [299, 499, 899, 1299]</text>
+          </svg>
+          <pre class="code-block"><code>function mergeSort(arr, left, right):
+  if left &gt;= right: return
+  mid = left + floor((right - left) / 2)
+  mergeSort(arr, left, mid)
+  mergeSort(arr, mid + 1, right)
+  merge(arr, left, mid, right) // uses &lt;= for stability</code></pre>
+        </div>
+
+        <div class="subcard">
+          <h3>Lomuto Partition Quick Sort</h3>
+          <p>
+            Selects the rightmost element <code>arr[high]</code> as the pivot, maintains boundary index <code>i</code> for elements <code>&lt;= pivot</code>, swaps elements as <code>j</code> scans left-to-right, and places pivot at <code>i + 1</code>.
+          </p>
+          <svg viewBox="0 0 420 175" class="diagram-svg" role="img" aria-label="Lomuto Partition Scheme">
+            <rect x="30" y="14" width="360" height="30" rx="6" fill="#fffbeb" stroke="#d97706"/>
+            <text x="210" y="33" text-anchor="middle" font-size="11" fill="#92400e" font-family="monospace">Input: [899, 499, 1299, 299]  |  Pivot = 299 (high)</text>
+            <line x1="210" y1="44" x2="210" y2="68" stroke="#64748b" stroke-width="1.5"/>
+            <rect x="30" y="68" width="360" height="32" rx="6" fill="#fef3c7" stroke="#d97706"/>
+            <text x="210" y="88" text-anchor="middle" font-size="11" fill="#78350f" font-family="monospace">Scan j=0..2: none &lt;= 299  →  Swap A[0] &amp; A[3]</text>
+            <line x1="210" y1="100" x2="210" y2="124" stroke="#d97706" stroke-width="1.5"/>
+            <rect x="30" y="124" width="360" height="36" rx="6" fill="#f8fafc" stroke="#475569"/>
+            <text x="210" y="146" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a" font-family="monospace">[299 (fixed)] | Right Subarray: [499, 1299, 899]</text>
+          </svg>
+          <pre class="code-block"><code>function lomutoPartition(arr, low, high):
+  pivot = arr[high]
+  i = low - 1
+  for j = low to high - 1:
+    if arr[j] &lt;= pivot:
+      i = i + 1
+      swap(arr[i], arr[j])
+  swap(arr[i + 1], arr[high])
+  return i + 1</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: COMPLEXITY & RECOMMENDATION -->
+    <section id="comparison" class="card">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Comparative Verdict</span>
+          <h2>Asymptotic Complexity Matrix &amp; Engineering Recommendation</h2>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Evaluation Metric</th>
+              <th>Top-Down Recursive Merge Sort</th>
+              <th>Lomuto Partition Quick Sort</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Best-Case Time</strong></td>
+              <td><code>O(n log n)</code></td>
+              <td><code>O(n log n)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Average-Case Time</strong></td>
+              <td><code>O(n log n)</code></td>
+              <td><code>O(n log n)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Worst-Case Time</strong></td>
+              <td><code>O(n log n)</code> (Guaranteed)</td>
+              <td><code>O(n²)</code> (Sorted, reverse-sorted, or all-equal keys)</td>
+            </tr>
+            <tr>
+              <td><strong>Auxiliary Space</strong></td>
+              <td><code>O(n)</code> temporary buffer + <code>O(log n)</code> stack</td>
+              <td><code>O(log n)</code> average stack; <code>O(n)</code> worst-case stack</td>
+            </tr>
+            <tr>
+              <td><strong>Stability</strong></td>
+              <td><strong>Stable</strong> (Preserves multi-criteria relevance order)</td>
+              <td><strong>Unstable</strong> (Long-distance swaps reorder equal keys)</td>
+            </tr>
+            <tr>
+              <td><strong>Distributed / External Scale</strong></td>
+              <td><strong>Excellent</strong> (Natural k-way merge across catalog shards)</td>
+              <td><strong>Poor</strong> (Requires random-access in-memory partitioning)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="recommendation-box">
+        <h3>Recommended Algorithm for Production E-Commerce Platform: Top-Down Merge Sort (or Hybrid Timsort)</h3>
+        <p>
+          For an online retail catalog indexing millions of products across price, customer ratings, and popularity, <strong>Merge Sort</strong> is the superior engineering choice. It guarantees predictable <code>O(n log n)</code> tail latency without adversarial <code>O(n²)</code> degradation on pre-ranked or flash-sale duplicate-price feeds, preserves <strong>sort stability</strong> so tied items retain secondary relevance ordering, and scales seamlessly to distributed shard merging.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>MCA Data Structures &amp; Algorithms Case Study • E-Commerce Product Sorting: Top-Down Merge Sort vs. Lomuto Quick Sort</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
